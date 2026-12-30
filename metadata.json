@@ -1,0 +1,6 @@
+{
+  "name": "Personal Startpage",
+  "description": "A custom dark soft-pastel personal homepage for Chrome Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

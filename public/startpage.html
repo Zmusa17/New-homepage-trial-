@@ -1,0 +1,2138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#14131a" />
+    <meta name="color-scheme" content="dark" />
+    <title>Welcome, Musa!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #14131a;
+        --glass-bg: rgba(30, 27, 42, 0.42);
+        --glass-bg-strong: rgba(24, 21, 35, 0.84);
+        --glass-card: rgba(19, 17, 28, 0.78);
+        --glass-border: rgba(232, 224, 245, 0.12);
+        --glass-highlight: rgba(245, 240, 255, 0.06);
+
+        --pastel-lavender: #c9b8e8;
+        --pastel-sage: #b5d6c5;
+        --pastel-peach: #e8c3b9;
+        --pastel-sky: #b4cde4;
+        --pastel-butter: #e6dbb3;
+
+        --text-primary: #f0ecf7;
+        --text-secondary: #b9b2ca;
+        --text-muted: #9c94ae;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100dvh;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior-y: contain;
+      }
+
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .page-root {
+        position: relative;
+        width: 100%;
+        min-height: 100dvh;
+        overflow-x: clip;
+        background-color: var(--bg-canvas);
+        background-image:
+          radial-gradient(circle at 18% 12%, rgba(201, 184, 232, 0.085) 0%, transparent 46%),
+          radial-gradient(circle at 84% 78%, rgba(181, 214, 197, 0.07) 0%, transparent 48%),
+          radial-gradient(circle at 76% 22%, rgba(232, 195, 185, 0.05) 0%, transparent 40%),
+          radial-gradient(circle at 24% 88%, rgba(180, 205, 228, 0.05) 0%, transparent 44%);
+        background-attachment: fixed;
+      }
+
+      .page-root.has-wallpaper {
+        background-image: none;
+      }
+
+      .wallpaper-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        display: none;
+      }
+
+      .wallpaper-layer.active {
+        display: block;
+      }
+
+      .wallpaper-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform-origin: center center;
+      }
+
+      .wallpaper-img.fade-in {
+        animation: fadeIn 700ms ease-out;
+      }
+
+      .wallpaper-scrim {
+        position: absolute;
+        inset: 0;
+        transition: background-color 250ms ease;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .hazy {
+        background: var(--glass-bg);
+        backdrop-filter: blur(22px) saturate(135%);
+        -webkit-backdrop-filter: blur(22px) saturate(135%);
+        border: 1px solid var(--glass-border);
+        box-shadow: inset 0 1px 0 var(--glass-highlight), 0 12px 32px rgba(8, 7, 13, 0.32);
+      }
+
+      .hazy-strong {
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(28px) saturate(140%);
+        -webkit-backdrop-filter: blur(28px) saturate(140%);
+        border: 1px solid rgba(232, 224, 245, 0.14);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 44px rgba(6, 5, 10, 0.48);
+      }
+
+      .hazy-card {
+        background: var(--glass-card);
+        backdrop-filter: blur(26px) saturate(135%);
+        -webkit-backdrop-filter: blur(26px) saturate(135%);
+        border: 1px solid rgba(232, 224, 245, 0.14);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 38px rgba(6, 5, 10, 0.42);
+      }
+
+      .foreground {
+        position: relative;
+        z-index: 10;
+      }
+
+      /* First viewport */
+      .hero {
+        position: relative;
+        min-height: 100dvh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+      }
+
+      .top-header {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding-top: max(3.5rem, env(safe-area-inset-top));
+      }
+
+      .welcome-btn {
+        width: 100%;
+        max-width: 340px;
+        padding: 16px 32px;
+        border-radius: 28px;
+        text-align: center;
+        color: rgba(240, 236, 247, 0.95);
+        font: inherit;
+        cursor: pointer;
+        transition: opacity 700ms ease-out;
+        opacity: 1;
+      }
+
+      .welcome-btn.hidden-header {
+        opacity: 0;
+      }
+
+      .welcome-btn h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+
+      .empty-space {
+        flex: 1;
+        width: 100%;
+      }
+
+      /* Aligned Side Docks */
+      .dock-wrap {
+        position: absolute;
+        bottom: 168px;
+        transform: translateY(50%);
+        z-index: 20;
+      }
+
+      .dock-wrap.left {
+        left: 0;
+      }
+
+      .dock-wrap.right {
+        right: 0;
+      }
+
+      .dock-slider {
+        display: flex;
+        align-items: center;
+        transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .dock-wrap.left .dock-slider.retracted {
+        transform: translateX(-54px);
+      }
+
+      .dock-wrap.right .dock-slider.retracted {
+        transform: translateX(54px);
+      }
+
+      .dock-rail {
+        width: 54px;
+        padding: 10px 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .dock-wrap.left .dock-rail {
+        border-radius: 0 20px 20px 0;
+        border-left: 0;
+      }
+
+      .dock-wrap.right .dock-rail {
+        border-radius: 20px 0 0 20px;
+        border-right: 0;
+      }
+
+      .dock-tab {
+        width: 22px;
+        height: 38px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #a8a1b8;
+        cursor: pointer;
+        transition: color 150ms ease, transform 150ms ease;
+      }
+
+      .dock-tab:hover {
+        color: var(--text-primary);
+      }
+
+      .dock-tab:active {
+        transform: scale(0.95);
+      }
+
+      .dock-wrap.left .dock-tab {
+        margin-left: -1px;
+        border-radius: 0 10px 10px 0;
+        border-left: 0;
+      }
+
+      .dock-wrap.right .dock-tab {
+        margin-right: -1px;
+        border-radius: 10px 0 0 10px;
+        border-right: 0;
+      }
+
+      .dock-tile {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        cursor: pointer;
+        transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+      }
+
+      .dock-tile:active {
+        transform: scale(0.94);
+      }
+
+      .tone-lavender {
+        border: 1px solid rgba(201, 184, 232, 0.25);
+        background: rgba(201, 184, 232, 0.12);
+        color: #dfd3f5;
+      }
+      .tone-sage {
+        border: 1px solid rgba(181, 214, 197, 0.25);
+        background: rgba(181, 214, 197, 0.12);
+        color: #d2ebde;
+      }
+      .tone-peach {
+        border: 1px solid rgba(232, 195, 185, 0.25);
+        background: rgba(232, 195, 185, 0.12);
+        color: #f3dad3;
+      }
+      .tone-sky {
+        border: 1px solid rgba(180, 205, 228, 0.25);
+        background: rgba(180, 205, 228, 0.12);
+        color: #d2e4f5;
+      }
+      .tone-butter {
+        border: 1px solid rgba(230, 219, 179, 0.25);
+        background: rgba(230, 219, 179, 0.12);
+        color: #f2ead0;
+      }
+      .tone-gemini {
+        border: 1px solid rgba(201, 184, 232, 0.28);
+        background: linear-gradient(135deg, rgba(201, 184, 232, 0.18), rgba(180, 205, 228, 0.14));
+        color: #e4daf7;
+      }
+      .tone-add {
+        border: 1px dashed rgba(237, 233, 245, 0.22);
+        background: rgba(255, 255, 255, 0.03);
+        color: #a8a1b8;
+      }
+
+      .diamond {
+        width: 4px;
+        height: 4px;
+        flex-shrink: 0;
+        transform: rotate(45deg);
+        border: 1px solid rgba(201, 184, 232, 0.35);
+        background: rgba(201, 184, 232, 0.1);
+      }
+
+      .scroll-cue-wrap {
+        padding: 16px 0 max(1.25rem, env(safe-area-inset-bottom));
+        z-index: 10;
+      }
+
+      .scroll-cue {
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: #766f87;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      /* Scroll-down details */
+      .details {
+        width: 100%;
+        max-width: 896px;
+        margin: 0 auto;
+        padding: 24px 20px max(4rem, env(safe-area-inset-bottom));
+      }
+
+      .section-rule {
+        width: 40px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 0 auto 40px;
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      @media (min-width: 768px) {
+        .cards-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 24px;
+        }
+        .welcome-btn {
+          max-width: 380px;
+        }
+        .welcome-btn h1 {
+          font-size: 1.5rem;
+        }
+      }
+
+      .card {
+        border-radius: 28px;
+        padding: 22px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .planner-card {
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: pan-y;
+        cursor: grab;
+      }
+
+      .planner-card:active {
+        cursor: grabbing;
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .card-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .card-sub {
+        margin: 2px 0 0;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      .seg-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .seg-btn {
+        border: 0;
+        border-radius: 8px;
+        min-height: 34px;
+        padding: 6px 12px;
+        background: transparent;
+        color: #a8a1b8;
+        font: inherit;
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .seg-btn.active-year {
+        background: rgba(201, 184, 232, 0.24);
+        color: var(--text-primary);
+      }
+
+      .seg-btn.active-month {
+        background: rgba(232, 195, 185, 0.24);
+        color: var(--text-primary);
+      }
+
+      .swipe-viewport {
+        overflow: hidden;
+      }
+
+      .swipe-track {
+        display: flex;
+        width: 200%;
+        transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .swipe-track.dragging {
+        transition: none;
+      }
+
+      .swipe-panel {
+        width: 50%;
+      }
+
+      .pct-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .pct-big {
+        font-size: 2.35rem;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+
+      .pct-sym {
+        font-size: 1.25rem;
+        margin-left: 2px;
+      }
+
+      .pct-desc {
+        margin: 0 0 20px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .progress-rail {
+        height: 10px;
+        width: 100%;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+
+      .progress-fill-year {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #c9b8e8, #b4cde4, #b5d6c5);
+      }
+
+      .progress-fill-month {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #e8c3b9, #d9bcd8, #c9b8e8);
+      }
+
+      .months-mini {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 6px;
+        margin-bottom: 16px;
+      }
+
+      .month-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .month-bar {
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.09);
+        overflow: hidden;
+      }
+
+      .days-dots {
+        display: grid;
+        grid-template-columns: repeat(11, 1fr);
+        gap: 6px;
+        margin-bottom: 16px;
+      }
+
+      .day-dot {
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .day-dot.past {
+        background: rgba(232, 195, 185, 0.45);
+      }
+
+      .day-dot.today {
+        background: #e8c3b9;
+      }
+
+      .countdown-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+
+      .count-box {
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 20px 16px;
+        text-align: center;
+      }
+
+      .count-num {
+        font-size: 2.5rem;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+
+      .count-lbl {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-top: 6px;
+      }
+
+      .card-footer-row {
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.09);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.75rem;
+      }
+
+      .footer-links {
+        margin-top: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .footer-btn {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        min-height: 44px;
+        padding: 0 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .footer-btn:hover {
+        color: var(--text-primary);
+      }
+
+      /* Modals */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(6px);
+        padding: 14px;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-backdrop.top-align {
+        align-items: flex-start;
+        padding-top: 84px;
+      }
+
+      @media (min-width: 640px) {
+        .modal-backdrop {
+          align-items: center;
+        }
+      }
+
+      .modal-sheet {
+        width: 100%;
+        max-width: 480px;
+        max-height: 86dvh;
+        overflow-y: auto;
+        border-radius: 24px;
+        padding: 20px;
+        color: var(--text-primary);
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .icon-close {
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: #a8a1b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .input {
+        width: 100%;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 0 14px;
+        color: var(--text-primary);
+        font: inherit;
+        font-size: 0.875rem;
+      }
+
+      .input:focus {
+        outline: none;
+        border-color: rgba(201, 184, 232, 0.6);
+      }
+
+      .btn {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        min-height: 42px;
+        padding: 0 14px;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-primary);
+        font: inherit;
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+
+      .btn-lavender {
+        background: rgba(201, 184, 232, 0.2);
+        border-color: rgba(201, 184, 232, 0.45);
+        color: #f0ecf7;
+      }
+
+      .btn-sage {
+        background: rgba(181, 214, 197, 0.16);
+        border-color: rgba(181, 214, 197, 0.4);
+        color: #d7efe3;
+      }
+
+      .btn-sky {
+        background: rgba(180, 205, 228, 0.2);
+        border-color: rgba(180, 205, 228, 0.45);
+        color: #d7e8f8;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .preset-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .thumb-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .thumb-item {
+        position: relative;
+        aspect-ratio: 3 / 4;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .thumb-item.active {
+        border-color: #c9b8e8;
+        box-shadow: 0 0 0 1px rgba(201, 184, 232, 0.6);
+      }
+
+      .thumb-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .thumb-btn {
+        position: absolute;
+        top: 6px;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.65);
+        color: #f0ecf7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      /* Fullscreen phone-style wallpaper adjuster */
+      .adjuster-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: none;
+        background: #14131a;
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .adjuster-modal.open {
+        display: block;
+      }
+
+      .adjuster-stage {
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+        cursor: grab;
+        overflow: hidden;
+      }
+
+      .adjuster-stage:active {
+        cursor: grabbing;
+      }
+
+      .adjuster-guides {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      .adjuster-bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: max(1.25rem, env(safe-area-inset-bottom));
+        z-index: 20;
+        padding: 0 16px;
+        display: flex;
+        justify-content: center;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="pageRoot" class="page-root" aria-label="Personal Startpage">
+      <!-- Crossfading Wallpaper Backdrop -->
+      <div id="wallpaperLayer" class="wallpaper-layer" aria-hidden="true">
+        <img id="wpPrev" class="wallpaper-img" alt="" style="display: none" />
+        <img id="wpCurr" class="wallpaper-img" alt="" />
+        <div id="wpScrim" class="wallpaper-scrim"></div>
+      </div>
+
+      <div class="foreground">
+        <!-- First Screen -->
+        <section class="hero">
+          <header class="top-header">
+            <button
+              id="welcomeHeader"
+              type="button"
+              class="hazy welcome-btn"
+              aria-label="Welcome, Musa!"
+            >
+              <h1>Welcome, Musa!</h1>
+            </button>
+          </header>
+
+          <div class="empty-space" aria-hidden="true"></div>
+
+          <!-- Left Retractable Pinned Shortcuts (Max 4) -->
+          <aside id="leftDockWrap" class="dock-wrap left" aria-label="Pinned pages">
+            <div id="leftDockSlider" class="dock-slider">
+              <div id="pinnedRail" class="hazy dock-rail" role="list"></div>
+              <button
+                id="leftToggleBtn"
+                type="button"
+                class="hazy dock-tab"
+                aria-label="Toggle pinned pages"
+              ></button>
+            </div>
+          </aside>
+
+          <!-- Right Retractable 2 Fixed Actions (Search + Gemini) -->
+          <aside id="rightDockWrap" class="dock-wrap right" aria-label="Quick actions">
+            <div id="rightDockSlider" class="dock-slider">
+              <button
+                id="rightToggleBtn"
+                type="button"
+                class="hazy dock-tab"
+                aria-label="Toggle quick actions"
+              ></button>
+              <div class="hazy dock-rail">
+                <button
+                  id="openSearchBtn"
+                  type="button"
+                  class="dock-tile tone-sky"
+                  aria-label="Search the web"
+                  title="Search"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                  </svg>
+                </button>
+                <span class="diamond" aria-hidden="true"></span>
+                <a
+                  href="https://gemini.google.com"
+                  rel="noopener noreferrer"
+                  class="dock-tile tone-gemini"
+                  aria-label="Open Gemini"
+                  title="Gemini"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.2c.4 4.9 4.9 9.4 9.8 9.8-4.9.4-9.4 4.9-9.8 9.8-.4-4.9-4.9-9.4-9.8-9.8 4.9-.4 9.4-4.9 9.8-9.8Z" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </aside>
+
+          <div class="scroll-cue-wrap">
+            <button
+              id="scrollDownBtn"
+              type="button"
+              class="scroll-cue"
+              aria-label="Scroll down to planner and countdown"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- Scroll-Down Details Section -->
+        <section id="details" class="details" aria-label="Planner and countdown">
+          <div class="section-rule" aria-hidden="true"></div>
+
+          <div class="cards-grid">
+            <!-- Swipeable Year / Month Planner Card -->
+            <section id="plannerCard" class="hazy-card card planner-card" aria-label="Year and month progress">
+              <div class="card-head">
+                <div>
+                  <h2 id="plannerTitle" class="card-title"></h2>
+                  <p id="plannerSub" class="card-sub"></p>
+                </div>
+                <div class="seg-tabs" role="tablist">
+                  <button id="tabYear" type="button" class="seg-btn active-year" role="tab">Year</button>
+                  <button id="tabMonth" type="button" class="seg-btn" role="tab">Month</button>
+                </div>
+              </div>
+
+              <div class="swipe-viewport">
+                <div id="swipeTrack" class="swipe-track" style="transform: translate3d(-50%, 0, 0)">
+                  <!-- Left Panel: Month -->
+                  <div class="swipe-panel" style="padding-right: 4px">
+                    <div class="pct-row">
+                      <div class="mono pct-big">
+                        <span id="monthPctBig">0.0</span><span class="pct-sym" style="color: #e8c3b9">%</span>
+                      </div>
+                      <div id="monthDayCount" class="mono" style="font-size: 0.75rem; color: #a8a1b8"></div>
+                    </div>
+                    <p class="pct-desc">
+                      This month has been completed
+                      <span id="monthPctExact" class="mono" style="color: #f0ecf7; font-weight: 500"></span>
+                    </p>
+                    <div class="progress-rail">
+                      <div id="monthBarFill" class="progress-fill-month" style="width: 0%"></div>
+                    </div>
+                    <div id="monthDotsGrid" class="days-dots" aria-hidden="true"></div>
+                    <div id="monthRemaining" style="font-size: 0.75rem; color: var(--text-muted)"></div>
+                  </div>
+
+                  <!-- Right Panel: Year (Default) -->
+                  <div class="swipe-panel" style="padding-left: 4px">
+                    <div class="pct-row">
+                      <div class="mono pct-big">
+                        <span id="yearPctBig">0.0</span><span class="pct-sym" style="color: #c9b8e8">%</span>
+                      </div>
+                      <div id="yearDayCount" class="mono" style="font-size: 0.75rem; color: #a8a1b8"></div>
+                    </div>
+                    <p class="pct-desc">
+                      This year has been completed
+                      <span id="yearPctExact" class="mono" style="color: #f0ecf7; font-weight: 500"></span>
+                    </p>
+                    <div class="progress-rail">
+                      <div id="yearBarFill" class="progress-fill-year" style="width: 0%"></div>
+                    </div>
+                    <div id="yearMonthsGrid" class="months-mini" aria-hidden="true"></div>
+                    <div id="yearRemaining" style="font-size: 0.75rem; color: var(--text-muted)"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Countdown Until 20 (Months & Days only) -->
+            <section class="hazy-card card" aria-label="Countdown until turning 20">
+              <div class="card-head" style="align-items: baseline">
+                <div>
+                  <h2 class="card-title">Until 20</h2>
+                  <p class="card-sub">May 17, 2028</p>
+                </div>
+                <span class="mono" style="font-size: 0.75rem; color: var(--text-muted)">MM · DD</span>
+              </div>
+
+              <div class="countdown-grid">
+                <div class="count-box">
+                  <div id="cdMonths" class="mono count-num" style="color: #cbe6d8">00</div>
+                  <div id="cdMonthsLabel" class="count-lbl">Months</div>
+                </div>
+                <div class="count-box">
+                  <div id="cdDays" class="mono count-num" style="color: #f2d6ce">00</div>
+                  <div id="cdDaysLabel" class="count-lbl">Days</div>
+                </div>
+              </div>
+
+              <div class="card-footer-row">
+                <div id="cdClock" class="mono" style="color: #d2e4f5; letter-spacing: 0.05em">00:00:00</div>
+                <div id="cdTotalDays" class="mono" style="color: var(--text-muted)"></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="footer-links">
+            <button id="openPinsBtn" type="button" class="footer-btn">Edit pinned shortcuts</button>
+            <span aria-hidden="true">·</span>
+            <button id="openWallpapersBtn" type="button" class="footer-btn">Wallpapers</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Search Modal -->
+    <div id="searchModal" class="modal-backdrop top-align" role="dialog" aria-modal="true">
+      <div class="hazy-strong modal-sheet" style="max-width: 440px">
+        <div class="modal-head">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="font-size: 0.875rem; font-weight: 600">Quick Search</span>
+            <span style="font-size: 0.75rem; color: #766f87">· Google</span>
+          </div>
+          <button id="closeSearchBtn" type="button" class="icon-close" aria-label="Close">✕</button>
+        </div>
+        <form id="searchForm" action="https://www.google.com/search" method="GET" style="display: flex; gap: 8px">
+          <input
+            id="searchInput"
+            type="search"
+            name="q"
+            autocomplete="off"
+            placeholder="Search Google or type a URL..."
+            class="input"
+          />
+          <button type="submit" class="btn btn-sky" style="min-height: 44px; padding: 0 18px">Go</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Pinned Shortcuts Modal (Max 4) -->
+    <div id="pinsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="hazy-strong modal-sheet">
+        <div class="modal-head">
+          <div style="display: flex; align-items: baseline; gap: 8px">
+            <h2 style="margin: 0; font-size: 1rem">Pinned Shortcuts</h2>
+            <span id="pinsCount" class="mono" style="font-size: 0.75rem; color: #766f87">0/4</span>
+          </div>
+          <button id="closePinsBtn" type="button" class="icon-close" aria-label="Close">✕</button>
+        </div>
+
+        <div id="pinsAddWrap" style="margin-bottom: 18px"></div>
+        <div id="pinsList" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; display: flex; flex-direction: column; gap: 8px"></div>
+      </div>
+    </div>
+
+    <!-- Wallpapers Modal -->
+    <div id="wallpapersModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="hazy-strong modal-sheet">
+        <div class="modal-head">
+          <div style="display: flex; align-items: baseline; gap: 8px">
+            <h2 style="margin: 0; font-size: 1rem">Wallpapers</h2>
+            <span id="wpCountLabel" class="mono" style="font-size: 0.75rem; color: #766f87">0 loaded</span>
+          </div>
+          <button id="closeWallpapersBtn" type="button" class="icon-close" aria-label="Close">✕</button>
+        </div>
+
+        <input id="wpFileInput" type="file" accept="image/*" multiple style="display: none" />
+        <input id="wpFolderInput" type="file" accept="image/*" multiple webkitdirectory directory style="display: none" />
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px">
+          <button id="pickImagesBtn" type="button" class="btn btn-lavender">Pick Image(s)</button>
+          <button id="pickFolderBtn" type="button" class="btn btn-sage">Pick Folder</button>
+        </div>
+
+        <p style="margin: 0 0 18px; font-size: 11px; color: #766f87; line-height: 1.5">
+          Picking 1 image lets you zoom and position it before applying. On GitHub Pages, you can also put images inside a
+          <span class="mono" style="color: #a8a1b8">wallpapers/</span> folder with a
+          <span class="mono" style="color: #a8a1b8">wallpapers/list.json</span> file (e.g.
+          <span class="mono" style="color: #a8a1b8">["1.jpg", "2.jpg"]</span>).
+        </p>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; display: flex; flex-direction: column; gap: 16px; margin-bottom: 18px">
+          <div class="row">
+            <div>
+              <div style="font-size: 0.875rem; font-weight: 500">Show Wallpaper</div>
+              <div style="font-size: 0.75rem; color: #766f87">Turn off for default pastel canvas</div>
+            </div>
+            <button id="wpEnabledBtn" type="button" class="btn" style="min-height: 34px"></button>
+          </div>
+
+          <div class="row">
+            <span style="font-size: 0.875rem; font-weight: 500">Order</span>
+            <div class="seg-tabs">
+              <button id="wpOrderShuffle" type="button" class="seg-btn">Shuffle</button>
+              <button id="wpOrderSeq" type="button" class="seg-btn">In Order</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="row" style="margin-bottom: 10px">
+              <span style="font-size: 0.875rem; font-weight: 500">Shuffle Timer</span>
+              <span id="wpIntervalReadout" class="mono" style="font-size: 0.75rem; color: #c9b8e8"></span>
+            </div>
+            <div id="wpPresets" class="preset-wrap" style="margin-bottom: 10px"></div>
+            <form id="wpCustomTimerForm" style="display: flex; gap: 8px; align-items: center">
+              <input id="wpCustomNum" type="number" min="5" max="86400" value="60" class="input mono" style="width: 90px; height: 36px; font-size: 0.75rem" />
+              <div class="seg-tabs" style="padding: 2px">
+                <button id="wpUnitSec" type="button" class="seg-btn active-year" style="min-height: 30px; padding: 0 10px">sec</button>
+                <button id="wpUnitMin" type="button" class="seg-btn" style="min-height: 30px; padding: 0 10px">min</button>
+              </div>
+              <button type="submit" class="btn" style="min-height: 36px">Set</button>
+            </form>
+          </div>
+
+          <div>
+            <div class="row" style="margin-bottom: 6px">
+              <label for="wpDimSlider" style="font-size: 0.875rem; font-weight: 500">Backdrop Dim</label>
+              <span id="wpDimReadout" class="mono" style="font-size: 0.75rem; color: #a8a1b8"></span>
+            </div>
+            <input id="wpDimSlider" type="range" min="15" max="85" value="48" style="width: 100%; accent-color: #c9b8e8" />
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px">
+          <div class="row" style="margin-bottom: 12px">
+            <span style="font-size: 0.75rem; color: #a8a1b8">Wallpaper Library</span>
+            <div style="display: flex; gap: 12px">
+              <button id="wpNextBtn" type="button" class="footer-btn" style="min-height: 30px; padding: 0; color: #c9b8e8">Next Now</button>
+              <button id="wpClearBtn" type="button" class="footer-btn" style="min-height: 30px; padding: 0; color: #766f87">Clear Uploaded</button>
+            </div>
+          </div>
+          <div id="wpLibrary"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone-Style Wallpaper Zoom & Pan Adjuster -->
+    <div id="adjusterModal" class="adjuster-modal" role="dialog" aria-modal="true">
+      <div id="adjusterStage" class="adjuster-stage">
+        <img id="adjusterImg" class="wallpaper-img" draggable="false" alt="" />
+        <div id="adjusterScrim" class="wallpaper-scrim"></div>
+      </div>
+      <div class="adjuster-guides" aria-hidden="true">
+        <div class="top-header" style="padding-left: 24px; padding-right: 24px">
+          <div class="welcome-btn" style="border: 1px dashed rgba(240,236,247,0.28); background: rgba(20,19,26,0.2)">
+            <span style="font-size: 1.15rem; color: rgba(240,236,247,0.55)">Welcome, Musa!</span>
+          </div>
+        </div>
+        <div style="position: absolute; left: 0; bottom: 168px; transform: translateY(50%); width: 54px; height: 212px; border-radius: 0 20px 20px 0; border: 1px dashed rgba(240,236,247,0.22); border-left: 0"></div>
+        <div style="position: absolute; right: 0; bottom: 168px; transform: translateY(50%); width: 54px; height: 108px; border-radius: 20px 0 0 20px; border: 1px dashed rgba(240,236,247,0.22); border-right: 0"></div>
+      </div>
+      <div style="position: absolute; top: max(1rem, env(safe-area-inset-top)); left: 0; right: 0; z-index: 20; display: flex; justify-content: center; pointer-events: none">
+        <div class="hazy-strong" style="border-radius: 999px; padding: 6px 16px; font-size: 0.75rem">
+          Drag to move · Pinch or slide to zoom
+        </div>
+      </div>
+      <div class="adjuster-bar">
+        <div class="hazy-strong" style="width: 100%; max-width: 420px; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <button id="adjZoomOut" type="button" class="btn" style="min-height: 36px; width: 36px; padding: 0">−</button>
+            <input id="adjZoomSlider" type="range" min="100" max="300" value="100" style="flex: 1; accent-color: #c9b8e8" />
+            <button id="adjZoomIn" type="button" class="btn" style="min-height: 36px; width: 36px; padding: 0">+</button>
+            <span id="adjZoomVal" class="mono" style="width: 38px; text-align: right; font-size: 0.75rem; color: #c9b8e8">1.0x</span>
+          </div>
+          <div class="row">
+            <button id="adjCancelBtn" type="button" class="btn">Cancel</button>
+            <div style="display: flex; gap: 8px">
+              <button id="adjResetBtn" type="button" class="btn">Reset</button>
+              <button id="adjApplyBtn" type="button" class="btn btn-lavender">Apply</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const MAX_PINS = 4;
+        const HEADER_HIDE_MS = 25000;
+        const KEYS = {
+          pins: "musa_sp_pins_v1",
+          leftRetracted: "musa_sp_left_ret_v1",
+          rightRetracted: "musa_sp_right_ret_v1",
+          wpSettings: "musa_sp_wp_settings_v1",
+          wpTransforms: "musa_sp_wp_transforms_v1",
+        };
+        const TONES = ["lavender", "sage", "peach", "sky", "butter"];
+        const TONE_HEX = {
+          lavender: "#c9b8e8",
+          sage: "#b5d6c5",
+          peach: "#e8c3b9",
+          sky: "#b4cde4",
+          butter: "#e6dbb3",
+        };
+        const DEFAULT_PINS = [
+          { id: "yt", label: "YouTube", url: "https://www.youtube.com", shortLabel: "YT", tone: "peach" },
+          { id: "gh", label: "GitHub", url: "https://github.com", shortLabel: "GH", tone: "lavender" },
+          { id: "rd", label: "Reddit", url: "https://www.reddit.com", shortLabel: "RD", tone: "butter" },
+          { id: "sp", label: "Spotify", url: "https://open.spotify.com", shortLabel: "SP", tone: "sage" },
+        ];
+        const TIMER_PRESETS = [
+          { label: "Manual", s: 0 },
+          { label: "15s", s: 15 },
+          { label: "30s", s: 30 },
+          { label: "1m", s: 60 },
+          { label: "5m", s: 300 },
+          { label: "15m", s: 900 },
+          { label: "1h", s: 3600 },
+        ];
+
+        const $ = (id) => document.getElementById(id);
+        const pad2 = (n) => String(Math.max(0, Math.floor(n))).padStart(2, "0");
+        const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+        function chevronSvg(dir) {
+          return dir === "left"
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>'
+            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>';
+        }
+
+        /* 1. Welcome, Musa! 25s auto-hide until directly touched */
+        let headerTimer = null;
+        const welcomeBtn = $("welcomeHeader");
+        function resetHeaderTimer() {
+          if (headerTimer) clearTimeout(headerTimer);
+          welcomeBtn.classList.remove("hidden-header");
+          headerTimer = setTimeout(() => {
+            welcomeBtn.classList.add("hidden-header");
+          }, HEADER_HIDE_MS);
+        }
+        welcomeBtn.addEventListener("click", resetHeaderTimer);
+        resetHeaderTimer();
+
+        /* 2. Pinned Shortcuts (Max 4) + Left Dock */
+        let pins = (() => {
+          try {
+            const raw = JSON.parse(localStorage.getItem(KEYS.pins) || "null");
+            if (Array.isArray(raw) && raw.length) return raw.slice(0, MAX_PINS);
+          } catch {}
+          return DEFAULT_PINS.slice();
+        })();
+        let leftRetracted = localStorage.getItem(KEYS.leftRetracted) === "true";
+        let selectedTone = "lavender";
+
+        function savePins() {
+          localStorage.setItem(KEYS.pins, JSON.stringify(pins.slice(0, MAX_PINS)));
+        }
+
+        function sanitizeUrl(raw) {
+          const t = raw.trim();
+          if (!t) return null;
+          const c = /^https?:\/\//i.test(t) ? t : "https://" + t;
+          try {
+            const u = new URL(c);
+            return u.protocol === "http:" || u.protocol === "https:" ? u.toString() : null;
+          } catch {
+            return null;
+          }
+        }
+
+        function makeShort(name) {
+          const clean = name.trim().replace(/[^a-zA-Z0-9\s]/g, "");
+          if (!clean) return "LN";
+          const w = clean.split(/\s+/).filter(Boolean);
+          return (w.length >= 2 ? w[0][0] + w[1][0] : clean.slice(0, 2)).toUpperCase();
+        }
+
+        function renderLeftDock() {
+          const slider = $("leftDockSlider");
+          slider.classList.toggle("retracted", leftRetracted);
+          $("leftToggleBtn").innerHTML = chevronSvg(leftRetracted ? "right" : "left");
+
+          const rail = $("pinnedRail");
+          rail.innerHTML = "";
+          const items = pins.slice(0, MAX_PINS).map((p) => ({ type: "pin", p }));
+          if (items.length < MAX_PINS) items.push({ type: "add" });
+
+          items.forEach((item, idx) => {
+            if (idx > 0) {
+              const d = document.createElement("span");
+              d.className = "diamond";
+              rail.appendChild(d);
+            }
+            if (item.type === "pin") {
+              const a = document.createElement("a");
+              a.href = item.p.url;
+              a.rel = "noopener noreferrer";
+              a.className = "dock-tile tone-" + (TONE_HEX[item.p.tone] ? item.p.tone : "lavender");
+              a.title = item.p.label + " (hold to edit)";
+              a.textContent = item.p.shortLabel;
+
+              let lp = null;
+              let didLp = false;
+              const clearLp = () => { if (lp) { clearTimeout(lp); lp = null; } };
+              a.addEventListener("pointerdown", () => {
+                didLp = false;
+                clearLp();
+                lp = setTimeout(() => { didLp = true; openPinsModal(); }, 480);
+              });
+              a.addEventListener("pointerup", clearLp);
+              a.addEventListener("pointerleave", clearLp);
+              a.addEventListener("pointercancel", clearLp);
+              a.addEventListener("contextmenu", (e) => { e.preventDefault(); openPinsModal(); });
+              a.addEventListener("click", (e) => { clearLp(); if (didLp) { e.preventDefault(); didLp = false; } });
+              rail.appendChild(a);
+            } else {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "dock-tile tone-add";
+              b.textContent = "+";
+              b.setAttribute("aria-label", "Add pinned shortcut");
+              b.addEventListener("click", openPinsModal);
+              rail.appendChild(b);
+            }
+          });
+        }
+
+        $("leftToggleBtn").addEventListener("click", () => {
+          leftRetracted = !leftRetracted;
+          localStorage.setItem(KEYS.leftRetracted, String(leftRetracted));
+          renderLeftDock();
+        });
+
+        let leftTouchX = null;
+        $("leftDockWrap").addEventListener("touchstart", (e) => { leftTouchX = e.touches[0].clientX; }, { passive: true });
+        $("leftDockWrap").addEventListener("touchend", (e) => {
+          if (leftTouchX === null) return;
+          const dx = e.changedTouches[0].clientX - leftTouchX;
+          leftTouchX = null;
+          if (dx < -28 && !leftRetracted) { leftRetracted = true; localStorage.setItem(KEYS.leftRetracted, "true"); renderLeftDock(); }
+          else if (dx > 28 && leftRetracted) { leftRetracted = false; localStorage.setItem(KEYS.leftRetracted, "false"); renderLeftDock(); }
+        });
+
+        function openPinsModal() {
+          renderPinsModal();
+          $("pinsModal").classList.add("open");
+        }
+        function closePinsModal() {
+          $("pinsModal").classList.remove("open");
+        }
+        $("openPinsBtn").addEventListener("click", openPinsModal);
+        $("closePinsBtn").addEventListener("click", closePinsModal);
+        $("pinsModal").addEventListener("click", (e) => { if (e.target === $("pinsModal")) closePinsModal(); });
+
+        function renderPinsModal() {
+          $("pinsCount").textContent = pins.length + "/" + MAX_PINS;
+          const addWrap = $("pinsAddWrap");
+          if (pins.length >= MAX_PINS) {
+            addWrap.innerHTML = '<p style="margin:0;font-size:0.75rem;color:#a8a1b8;line-height:1.5">Maximum of 4 pinned shortcuts reached. Remove one below to add a new link.</p>';
+          } else {
+            addWrap.innerHTML =
+              '<form id="addPinForm" style="display:flex;flex-direction:column;gap:10px">' +
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+              '<input id="pinNameIn" class="input" placeholder="Name (e.g. Notion)" maxlength="24" />' +
+              '<input id="pinUrlIn" class="input" inputmode="url" placeholder="URL (e.g. notion.so)" />' +
+              '</div>' +
+              '<div class="row">' +
+              '<div id="pinTones" style="display:flex;gap:8px"></div>' +
+              '<button type="submit" class="btn btn-lavender" style="min-height:38px">Add Link</button>' +
+              '</div>' +
+              '<div id="pinErr" style="font-size:0.75rem;color:#e8c3b9"></div>' +
+              '</form>';
+
+            const tonesRow = $("pinTones");
+            TONES.forEach((t) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.style.cssText =
+                "width:24px;height:24px;border-radius:999px;border:2px solid " +
+                (selectedTone === t ? "#f0ecf7" : "transparent") +
+                ";background:" + TONE_HEX[t] + ";cursor:pointer;padding:0";
+              btn.addEventListener("click", () => { selectedTone = t; renderPinsModal(); });
+              tonesRow.appendChild(btn);
+            });
+
+            $("addPinForm").addEventListener("submit", (e) => {
+              e.preventDefault();
+              const label = $("pinNameIn").value.trim();
+              const url = sanitizeUrl($("pinUrlIn").value);
+              if (!label) { $("pinErr").textContent = "Enter a name."; return; }
+              if (!url) { $("pinErr").textContent = "Enter a valid web address."; return; }
+              pins.push({ id: String(Date.now()), label, url, shortLabel: makeShort(label), tone: selectedTone });
+              pins = pins.slice(0, MAX_PINS);
+              savePins();
+              renderLeftDock();
+              renderPinsModal();
+            });
+          }
+
+          const list = $("pinsList");
+          list.innerHTML = "";
+          pins.forEach((p) => {
+            const row = document.createElement("div");
+            row.className = "row";
+            row.innerHTML =
+              '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+              '<span class="dock-tile tone-' + p.tone + '" style="width:32px;height:32px">' + p.shortLabel + '</span>' +
+              '<div style="min-width:0"><div style="font-size:0.875rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>' +
+              '<div style="font-size:0.75rem;color:#766f87;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div></div></div>';
+            row.querySelector("div > div > div:first-child").textContent = p.label;
+            row.querySelector("div > div > div:last-child").textContent = p.url.replace(/^https?:\/\//, "");
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "icon-close";
+            del.textContent = "✕";
+            del.addEventListener("click", () => {
+              pins = pins.filter((x) => x.id !== p.id);
+              savePins();
+              renderLeftDock();
+              renderPinsModal();
+            });
+            row.appendChild(del);
+            list.appendChild(row);
+          });
+        }
+
+        /* 3. Right Dock (Search + Gemini) */
+        let rightRetracted = localStorage.getItem(KEYS.rightRetracted) === "true";
+        function renderRightDock() {
+          $("rightDockSlider").classList.toggle("retracted", rightRetracted);
+          $("rightToggleBtn").innerHTML = chevronSvg(rightRetracted ? "left" : "right");
+        }
+        $("rightToggleBtn").addEventListener("click", () => {
+          rightRetracted = !rightRetracted;
+          localStorage.setItem(KEYS.rightRetracted, String(rightRetracted));
+          renderRightDock();
+        });
+        let rightTouchX = null;
+        $("rightDockWrap").addEventListener("touchstart", (e) => { rightTouchX = e.touches[0].clientX; }, { passive: true });
+        $("rightDockWrap").addEventListener("touchend", (e) => {
+          if (rightTouchX === null) return;
+          const dx = e.changedTouches[0].clientX - rightTouchX;
+          rightTouchX = null;
+          if (dx > 28 && !rightRetracted) { rightRetracted = true; localStorage.setItem(KEYS.rightRetracted, "true"); renderRightDock(); }
+          else if (dx < -28 && rightRetracted) { rightRetracted = false; localStorage.setItem(KEYS.rightRetracted, "false"); renderRightDock(); }
+        });
+
+        $("openSearchBtn").addEventListener("click", () => {
+          $("searchModal").classList.add("open");
+          setTimeout(() => $("searchInput").focus(), 60);
+        });
+        $("closeSearchBtn").addEventListener("click", () => $("searchModal").classList.remove("open"));
+        $("searchModal").addEventListener("click", (e) => { if (e.target === $("searchModal")) $("searchModal").classList.remove("open"); });
+        $("searchForm").addEventListener("submit", (e) => {
+          const val = $("searchInput").value.trim();
+          if (!val) { e.preventDefault(); return; }
+          if (!/\s/.test(val) && /^(https?:\/\/)?[a-z0-9-]+(\.[a-z]{2,})+/i.test(val)) {
+            e.preventDefault();
+            window.location.assign(/^https?:\/\//i.test(val) ? val : "https://" + val);
+          }
+        });
+
+        $("scrollDownBtn").addEventListener("click", () => {
+          $("details").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        /* 4. Swipeable Year / Month Planner + Until 20 Countdown */
+        let plannerView = "year";
+        const swipeTrack = $("swipeTrack");
+        function setPlannerView(next) {
+          plannerView = next;
+          $("tabYear").className = "seg-btn" + (next === "year" ? " active-year" : "");
+          $("tabMonth").className = "seg-btn" + (next === "month" ? " active-month" : "");
+          swipeTrack.classList.remove("dragging");
+          swipeTrack.style.transform = "translate3d(" + (next === "year" ? "-50%" : "0%") + ", 0, 0)";
+          updateClocks();
+        }
+        $("tabYear").addEventListener("click", () => setPlannerView("year"));
+        $("tabMonth").addEventListener("click", () => setPlannerView("month"));
+
+        const plannerCard = $("plannerCard");
+        const swipeG = { active: false, startX: 0, startY: 0, lastDx: 0, axis: null };
+        function applyDrag(dx) {
+          const base = plannerView === "year" ? -50 : 0;
+          swipeTrack.style.transform = "translate3d(calc(" + base + "% + " + clamp(dx, -120, 120) + "px), 0, 0)";
+        }
+        function endSwipe() {
+          if (!swipeG.active) return;
+          if (swipeG.axis === "x") {
+            if (plannerView === "year" && (swipeG.lastDx > 28 || swipeG.lastDx < -42)) setPlannerView("month");
+            else if (plannerView === "month" && (swipeG.lastDx < -28 || swipeG.lastDx > 42)) setPlannerView("year");
+            else setPlannerView(plannerView);
+          } else {
+            setPlannerView(plannerView);
+          }
+          swipeG.active = false;
+          swipeG.axis = null;
+          swipeG.lastDx = 0;
+        }
+        plannerCard.addEventListener("touchstart", (e) => {
+          if (e.touches.length !== 1 || e.target.closest("button")) return;
+          swipeG.active = true;
+          swipeG.startX = e.touches[0].clientX;
+          swipeG.startY = e.touches[0].clientY;
+          swipeG.lastDx = 0;
+          swipeG.axis = null;
+          swipeTrack.classList.add("dragging");
+        }, { passive: true });
+        plannerCard.addEventListener("touchmove", (e) => {
+          if (!swipeG.active || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - swipeG.startX;
+          const dy = e.touches[0].clientY - swipeG.startY;
+          if (!swipeG.axis && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            swipeG.axis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+          }
+          if (swipeG.axis === "x") {
+            e.preventDefault();
+            swipeG.lastDx = dx;
+            applyDrag(dx);
+          }
+        }, { passive: false });
+        plannerCard.addEventListener("touchend", endSwipe);
+        plannerCard.addEventListener("touchcancel", endSwipe);
+        plannerCard.addEventListener("mousedown", (e) => {
+          if (e.button !== 0 || e.target.closest("button")) return;
+          swipeG.active = true;
+          swipeG.startX = e.clientX;
+          swipeG.lastDx = 0;
+          swipeG.axis = "x";
+          swipeTrack.classList.add("dragging");
+          const onMove = (ev) => {
+            if (!swipeG.active) return;
+            swipeG.lastDx = ev.clientX - swipeG.startX;
+            applyDrag(swipeG.lastDx);
+          };
+          const onUp = () => {
+            endSwipe();
+            window.removeEventListener("mousemove", onMove);
+            window.removeEventListener("mouseup", onUp);
+          };
+          window.addEventListener("mousemove", onMove);
+          window.addEventListener("mouseup", onUp);
+        });
+
+        function addMonthsClamped(base, m) {
+          const total = base.getMonth() + m;
+          const y = base.getFullYear() + Math.floor(total / 12);
+          const mo = ((total % 12) + 12) % 12;
+          const maxD = new Date(y, mo + 1, 0).getDate();
+          return new Date(y, mo, Math.min(base.getDate(), maxD), base.getHours(), base.getMinutes(), base.getSeconds(), base.getMilliseconds());
+        }
+
+        const MONTH_LETTERS = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+        function updateClocks() {
+          const now = new Date();
+          const year = now.getFullYear();
+          const month = now.getMonth();
+          const monthName = now.toLocaleDateString(undefined, { month: "long" });
+
+          // Year progress
+          const yStart = new Date(year, 0, 1).getTime();
+          const yEnd = new Date(year + 1, 0, 1).getTime();
+          const yPct = Math.min(100, Math.max(0, ((now.getTime() - yStart) / (yEnd - yStart)) * 100));
+          const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+          const yTotalDays = isLeap ? 366 : 365;
+          const yElapsed = Math.min(yTotalDays, Math.floor((now.getTime() - yStart) / 86400000) + 1);
+          const yRem = Math.max(0, yTotalDays - yElapsed);
+
+          // Month progress
+          const mStart = new Date(year, month, 1).getTime();
+          const mEnd = new Date(year, month + 1, 1).getTime();
+          const mPct = Math.min(100, Math.max(0, ((now.getTime() - mStart) / (mEnd - mStart)) * 100));
+          const mTotalDays = new Date(year, month + 1, 0).getDate();
+          const mElapsed = now.getDate();
+          const mRem = Math.max(0, mTotalDays - mElapsed);
+
+          $("plannerTitle").textContent = plannerView === "year" ? String(year) : monthName + " " + year;
+          $("plannerSub").textContent = plannerView === "year" ? "Year completion" : "Month completion";
+
+          $("yearPctBig").textContent = yPct.toFixed(1);
+          $("yearPctExact").textContent = yPct.toFixed(2) + "%";
+          $("yearDayCount").textContent = "Day " + yElapsed + "/" + yTotalDays;
+          $("yearBarFill").style.width = yPct + "%";
+          $("yearRemaining").textContent = yRem + (yRem === 1 ? " day remaining" : " days remaining");
+
+          const ym = $("yearMonthsGrid");
+          ym.innerHTML = "";
+          for (let i = 0; i < 12; i++) {
+            const frac = i < month ? 1 : i > month ? 0 : (now.getTime() - mStart) / (mEnd - mStart);
+            const col = document.createElement("div");
+            col.className = "month-col";
+            col.innerHTML =
+              '<div class="month-bar"><div style="height:100%;border-radius:999px;width:' + Math.round(frac * 100) + '%;background:' + (i === month ? "#b5d6c5" : "rgba(201,184,232,0.55)") + '"></div></div>' +
+              '<span class="mono" style="font-size:10px;color:' + (i === month ? "#f0ecf7" : "#8e86a1") + '">' + MONTH_LETTERS[i] + '</span>';
+            ym.appendChild(col);
+          }
+
+          $("monthPctBig").textContent = mPct.toFixed(1);
+          $("monthPctExact").textContent = mPct.toFixed(2) + "%";
+          $("monthDayCount").textContent = "Day " + mElapsed + "/" + mTotalDays;
+          $("monthBarFill").style.width = mPct + "%";
+          $("monthRemaining").textContent = mRem + (mRem === 1 ? " day left in " : " days left in ") + monthName;
+
+          const md = $("monthDotsGrid");
+          if (md.childElementCount !== mTotalDays) {
+            md.innerHTML = "";
+            for (let d = 1; d <= mTotalDays; d++) {
+              const s = document.createElement("span");
+              s.className = "day-dot" + (d === mElapsed ? " today" : d < mElapsed ? " past" : "");
+              md.appendChild(s);
+            }
+          }
+
+          // Until 20 (May 17, 2028) — Months & Days only
+          const target = new Date(2028, 4, 17, 0, 0, 0, 0);
+          const diff = target.getTime() - now.getTime();
+          if (diff <= 0) {
+            $("cdMonths").textContent = "00";
+            $("cdDays").textContent = "00";
+            $("cdClock").textContent = "00:00:00";
+            $("cdTotalDays").textContent = "Welcome to 20";
+          } else {
+            let months = (2028 - year) * 12 + (4 - month);
+            let cursor = addMonthsClamped(now, months);
+            while (cursor.getTime() > target.getTime() && months > 0) {
+              months -= 1;
+              cursor = addMonthsClamped(now, months);
+            }
+            const remSec = Math.floor(Math.max(0, target.getTime() - cursor.getTime()) / 1000);
+            const days = Math.floor(remSec / 86400);
+            const hours = Math.floor((remSec % 86400) / 3600);
+            const mins = Math.floor((remSec % 3600) / 60);
+            const secs = remSec % 60;
+            const totalDays = Math.floor(diff / 86400000);
+
+            $("cdMonths").textContent = pad2(months);
+            $("cdMonthsLabel").textContent = months === 1 ? "Month" : "Months";
+            $("cdDays").textContent = pad2(days);
+            $("cdDaysLabel").textContent = days === 1 ? "Day" : "Days";
+            $("cdClock").textContent = pad2(hours) + ":" + pad2(mins) + ":" + pad2(secs);
+            $("cdTotalDays").textContent = totalDays.toLocaleString() + (totalDays === 1 ? " day remaining" : " days remaining");
+          }
+        }
+
+        /* 5. Wallpapers (GitHub folder wallpapers/list.json + IndexedDB uploads + Phone Zoom/Pan Adjuster) */
+        const DB_NAME = "musa_sp_wp_db";
+        const STORE = "wallpapers";
+        let wpSettings = (() => {
+          try {
+            const s = JSON.parse(localStorage.getItem(KEYS.wpSettings) || "null");
+            if (s) return { enabled: s.enabled !== false, shuffle: s.shuffle !== false, intervalSeconds: Number(s.intervalSeconds) >= 0 ? Number(s.intervalSeconds) : 60, dimOpacity: clamp(Number(s.dimOpacity) || 0.48, 0.15, 0.85) };
+          } catch {}
+          return { enabled: true, shuffle: true, intervalSeconds: 60, dimOpacity: 0.48 };
+        })();
+        let wpTransforms = (() => {
+          try { return JSON.parse(localStorage.getItem(KEYS.wpTransforms) || "{}"); } catch { return {}; }
+        })();
+
+        let folderWallpapers = [];
+        let uploadedWallpapers = [];
+        let activeWpIndex = 0;
+        let prevWp = null;
+        let wpTimerId = null;
+        let customUnit = "s";
+
+        function allWallpapers() {
+          return folderWallpapers.concat(uploadedWallpapers);
+        }
+
+        function saveWpSettings() {
+          localStorage.setItem(KEYS.wpSettings, JSON.stringify(wpSettings));
+        }
+
+        function saveWpTransforms() {
+          localStorage.setItem(KEYS.wpTransforms, JSON.stringify(wpTransforms));
+        }
+
+        function applyWpStyle(imgEl, t) {
+          const tr = t || { scale: 1, offsetX: 0, offsetY: 0 };
+          const scale = clamp(tr.scale || 1, 1, 3);
+          const ox = clamp(tr.offsetX || 0, -50, 50);
+          const oy = clamp(tr.offsetY || 0, -50, 50);
+          const maxShift = scale > 1 ? ((scale - 1) / (2 * scale)) * 100 : 0;
+          const tx = (ox / 50) * maxShift;
+          const ty = (oy / 50) * maxShift;
+          imgEl.style.objectPosition = (50 - ox) + "% " + (50 - oy) + "%";
+          imgEl.style.transform = "translate3d(" + tx + "%, " + ty + "%, 0) scale(" + scale + ")";
+        }
+
+        function openDb() {
+          return new Promise((res, rej) => {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: "id" });
+            };
+            req.onsuccess = () => res(req.result);
+            req.onerror = () => rej(req.error);
+          });
+        }
+
+        async function loadUploadedWps() {
+          try {
+            const db = await openDb();
+            return await new Promise((res, rej) => {
+              const req = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
+              req.onsuccess = () => {
+                const list = (req.result || []).sort((a, b) => a.addedAt - b.addedAt);
+                res(list.map((r) => ({ id: r.id, name: r.name, url: URL.createObjectURL(r.blob), source: "uploaded", transform: wpTransforms[r.id] })));
+              };
+              req.onerror = () => rej(req.error);
+            });
+          } catch { return []; }
+        }
+
+        async function saveFilesToDb(files, initialTransform) {
+          const imgs = files.filter((f) => f.type.startsWith("image/"));
+          if (!imgs.length) return [];
+          const db = await openDb();
+          const base = Date.now();
+          const created = [];
+          await new Promise((res, rej) => {
+            const tx = db.transaction(STORE, "readwrite");
+            const store = tx.objectStore(STORE);
+            imgs.forEach((file, i) => {
+              const id = "upload:" + base + "-" + i + "-" + Math.random().toString(36).slice(2, 6);
+              store.put({ id, name: file.name, blob: file, addedAt: base + i });
+              if (initialTransform) wpTransforms[id] = initialTransform;
+              created.push({ id, name: file.name, url: URL.createObjectURL(file), source: "uploaded", transform: initialTransform });
+            });
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+          if (initialTransform) saveWpTransforms();
+          return created;
+        }
+
+        async function loadGitHubFolderWallpapers() {
+          try {
+            const resp = await fetch("./wallpapers/list.json", { cache: "no-cache" });
+            if (!resp.ok) return [];
+            const arr = await resp.json();
+            if (!Array.isArray(arr)) return [];
+            return arr.filter((x) => typeof x === "string").map((name) => {
+              const id = "folder:" + name;
+              return { id, name, url: "./wallpapers/" + encodeURIComponent(name), source: "folder", transform: wpTransforms[id] };
+            });
+          } catch { return []; }
+        }
+
+        function renderWallpaperBackdrop() {
+          const list = allWallpapers();
+          const active = wpSettings.enabled && list.length > 0 ? list[activeWpIndex % list.length] : null;
+          $("pageRoot").classList.toggle("has-wallpaper", !!active);
+          $("wallpaperLayer").classList.toggle("active", !!active);
+          $("openWallpapersBtn").textContent = list.length ? "Wallpapers (" + list.length + ")" : "Wallpapers";
+
+          if (!active) return;
+
+          const prevEl = $("wpPrev");
+          const currEl = $("wpCurr");
+          if (prevWp && prevWp.url !== active.url) {
+            prevEl.style.display = "block";
+            prevEl.src = prevWp.url;
+            applyWpStyle(prevEl, prevWp.transform);
+          } else {
+            prevEl.style.display = "none";
+          }
+
+          currEl.classList.remove("fade-in");
+          void currEl.offsetWidth;
+          currEl.src = active.url;
+          applyWpStyle(currEl, active.transform);
+          currEl.classList.add("fade-in");
+          $("wpScrim").style.backgroundColor = "rgba(18, 16, 25, " + wpSettings.dimOpacity + ")";
+        }
+
+        function advanceWallpaper() {
+          const list = allWallpapers();
+          if (list.length <= 1) return;
+          prevWp = list[activeWpIndex % list.length];
+          if (wpSettings.shuffle) {
+            let next = Math.floor(Math.random() * list.length);
+            if (next === activeWpIndex % list.length) next = (activeWpIndex + 1) % list.length;
+            activeWpIndex = next;
+          } else {
+            activeWpIndex = (activeWpIndex + 1) % list.length;
+          }
+          renderWallpaperBackdrop();
+          if ($("wallpapersModal").classList.contains("open")) renderWallpapersModal();
+        }
+
+        function restartWpTimer() {
+          if (wpTimerId) { clearInterval(wpTimerId); wpTimerId = null; }
+          if (wpSettings.enabled && allWallpapers().length > 1 && wpSettings.intervalSeconds > 0) {
+            wpTimerId = setInterval(advanceWallpaper, wpSettings.intervalSeconds * 1000);
+          }
+        }
+
+        function fmtInterval(s) {
+          if (s <= 0) return "Manual";
+          if (s < 60) return s + "s";
+          if (s % 3600 === 0) return (s / 3600) + "h";
+          if (s % 60 === 0) return (s / 60) + "m";
+          return s + "s";
+        }
+
+        function renderWallpapersModal() {
+          const list = allWallpapers();
+          $("wpCountLabel").textContent = list.length + " loaded";
+          const enBtn = $("wpEnabledBtn");
+          enBtn.textContent = wpSettings.enabled ? "On" : "Off";
+          enBtn.className = "btn " + (wpSettings.enabled ? "btn-sage" : "");
+
+          $("wpOrderShuffle").className = "seg-btn" + (wpSettings.shuffle ? " active-year" : "");
+          $("wpOrderSeq").className = "seg-btn" + (!wpSettings.shuffle ? " active-year" : "");
+          $("wpIntervalReadout").textContent = "Every " + fmtInterval(wpSettings.intervalSeconds);
+          $("wpDimSlider").value = String(Math.round(wpSettings.dimOpacity * 100));
+          $("wpDimReadout").textContent = Math.round(wpSettings.dimOpacity * 100) + "%";
+
+          const presetsEl = $("wpPresets");
+          presetsEl.innerHTML = "";
+          TIMER_PRESETS.forEach((p) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn mono " + (wpSettings.intervalSeconds === p.s ? "btn-lavender" : "");
+            b.style.minHeight = "34px";
+            b.textContent = p.label;
+            b.addEventListener("click", () => {
+              wpSettings.intervalSeconds = p.s;
+              saveWpSettings();
+              restartWpTimer();
+              renderWallpapersModal();
+            });
+            presetsEl.appendChild(b);
+          });
+
+          $("wpNextBtn").style.display = list.length > 1 ? "inline" : "none";
+          $("wpClearBtn").style.display = uploadedWallpapers.length > 0 ? "inline" : "none";
+
+          const lib = $("wpLibrary");
+          if (!list.length) {
+            lib.innerHTML = '<div style="border:1px dashed rgba(255,255,255,0.12);border-radius:16px;padding:24px 12px;text-align:center;font-size:0.75rem;color:#766f87">No wallpapers added yet. Pick an image to frame it or choose a folder to shuffle.</div>';
+            return;
+          }
+          const grid = document.createElement("div");
+          grid.className = "thumb-grid";
+          list.forEach((item, idx) => {
+            const card = document.createElement("div");
+            card.className = "thumb-item" + (wpSettings.enabled && idx === activeWpIndex % list.length ? " active" : "");
+
+            const img = document.createElement("img");
+            img.src = item.url;
+            img.alt = item.name;
+            img.className = "thumb-img";
+            applyWpStyle(img, item.transform);
+            img.addEventListener("click", () => {
+              prevWp = list[activeWpIndex % list.length];
+              activeWpIndex = idx;
+              wpSettings.enabled = true;
+              saveWpSettings();
+              renderWallpaperBackdrop();
+              restartWpTimer();
+              renderWallpapersModal();
+            });
+            card.appendChild(img);
+
+            const cropBtn = document.createElement("button");
+            cropBtn.type = "button";
+            cropBtn.className = "thumb-btn";
+            cropBtn.style.left = "6px";
+            cropBtn.title = "Adjust zoom & position";
+            cropBtn.textContent = "⌖";
+            cropBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              openAdjuster({ kind: "existing", item });
+            });
+            card.appendChild(cropBtn);
+
+            if (item.source === "uploaded") {
+              const delBtn = document.createElement("button");
+              delBtn.type = "button";
+              delBtn.className = "thumb-btn";
+              delBtn.style.right = "6px";
+              delBtn.textContent = "✕";
+              delBtn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                const db = await openDb();
+                await new Promise((res) => {
+                  const tx = db.transaction(STORE, "readwrite");
+                  tx.objectStore(STORE).delete(item.id);
+                  tx.oncomplete = res;
+                });
+                delete wpTransforms[item.id];
+                saveWpTransforms();
+                URL.revokeObjectURL(item.url);
+                uploadedWallpapers = uploadedWallpapers.filter((w) => w.id !== item.id);
+                activeWpIndex = 0;
+                prevWp = null;
+                renderWallpaperBackdrop();
+                restartWpTimer();
+                renderWallpapersModal();
+              });
+              card.appendChild(delBtn);
+            }
+            grid.appendChild(card);
+          });
+          lib.innerHTML = "";
+          lib.appendChild(grid);
+        }
+
+        $("openWallpapersBtn").addEventListener("click", () => { renderWallpapersModal(); $("wallpapersModal").classList.add("open"); });
+        $("closeWallpapersBtn").addEventListener("click", () => $("wallpapersModal").classList.remove("open"));
+        $("wallpapersModal").addEventListener("click", (e) => { if (e.target === $("wallpapersModal")) $("wallpapersModal").classList.remove("open"); });
+
+        $("pickImagesBtn").addEventListener("click", () => $("wpFileInput").click());
+        $("pickFolderBtn").addEventListener("click", () => $("wpFolderInput").click());
+        $("wpFileInput").addEventListener("change", async (e) => {
+          const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith("image/"));
+          e.target.value = "";
+          if (!files.length) return;
+          if (files.length === 1) {
+            openAdjuster({ kind: "new", file: files[0], previewUrl: URL.createObjectURL(files[0]) });
+            return;
+          }
+          const added = await saveFilesToDb(files);
+          uploadedWallpapers = uploadedWallpapers.concat(added);
+          wpSettings.enabled = true;
+          saveWpSettings();
+          renderWallpaperBackdrop();
+          restartWpTimer();
+          renderWallpapersModal();
+        });
+        $("wpFolderInput").addEventListener("change", async (e) => {
+          const files = Array.from(e.target.files || []);
+          e.target.value = "";
+          const added = await saveFilesToDb(files);
+          if (!added.length) return;
+          uploadedWallpapers = uploadedWallpapers.concat(added);
+          wpSettings.enabled = true;
+          saveWpSettings();
+          renderWallpaperBackdrop();
+          restartWpTimer();
+          renderWallpapersModal();
+        });
+
+        $("wpEnabledBtn").addEventListener("click", () => {
+          wpSettings.enabled = !wpSettings.enabled;
+          saveWpSettings();
+          renderWallpaperBackdrop();
+          restartWpTimer();
+          renderWallpapersModal();
+        });
+        $("wpOrderShuffle").addEventListener("click", () => { wpSettings.shuffle = true; saveWpSettings(); renderWallpapersModal(); });
+        $("wpOrderSeq").addEventListener("click", () => { wpSettings.shuffle = false; saveWpSettings(); renderWallpapersModal(); });
+        $("wpUnitSec").addEventListener("click", () => { customUnit = "s"; $("wpUnitSec").className = "seg-btn active-year"; $("wpUnitMin").className = "seg-btn"; });
+        $("wpUnitMin").addEventListener("click", () => { customUnit = "m"; $("wpUnitMin").className = "seg-btn active-year"; $("wpUnitSec").className = "seg-btn"; });
+        $("wpCustomTimerForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const n = Number($("wpCustomNum").value);
+          if (!Number.isFinite(n) || n <= 0) return;
+          wpSettings.intervalSeconds = Math.max(5, Math.round(customUnit === "m" ? n * 60 : n));
+          saveWpSettings();
+          restartWpTimer();
+          renderWallpapersModal();
+        });
+        $("wpDimSlider").addEventListener("input", (e) => {
+          wpSettings.dimOpacity = Number(e.target.value) / 100;
+          saveWpSettings();
+          renderWallpaperBackdrop();
+          $("wpDimReadout").textContent = e.target.value + "%";
+        });
+        $("wpNextBtn").addEventListener("click", advanceWallpaper);
+        $("wpClearBtn").addEventListener("click", async () => {
+          const db = await openDb();
+          await new Promise((res) => {
+            const tx = db.transaction(STORE, "readwrite");
+            tx.objectStore(STORE).clear();
+            tx.oncomplete = res;
+          });
+          uploadedWallpapers.forEach((w) => URL.revokeObjectURL(w.url));
+          uploadedWallpapers = [];
+          activeWpIndex = 0;
+          prevWp = null;
+          renderWallpaperBackdrop();
+          restartWpTimer();
+          renderWallpapersModal();
+        });
+
+        /* 6. Phone-Style Individual Wallpaper Zoom & Pan Adjuster */
+        let adjTarget = null;
+        let adjTr = { scale: 1, offsetX: 0, offsetY: 0 };
+        const adjDrag = { active: false, sx: 0, sy: 0, ox: 0, oy: 0 };
+        const adjPinch = { active: false, dist: 0, scale: 1 };
+
+        function syncAdjusterUi() {
+          applyWpStyle($("adjusterImg"), adjTr);
+          $("adjZoomSlider").value = String(Math.round(adjTr.scale * 100));
+          $("adjZoomVal").textContent = adjTr.scale.toFixed(1) + "x";
+        }
+
+        function openAdjuster(target) {
+          adjTarget = target;
+          adjTr = target.kind === "existing" && target.item.transform
+            ? { ...target.item.transform }
+            : { scale: 1, offsetX: 0, offsetY: 0 };
+          $("adjusterImg").src = target.kind === "new" ? target.previewUrl : target.item.url;
+          $("adjusterScrim").style.backgroundColor = "rgba(18, 16, 25, " + wpSettings.dimOpacity + ")";
+          syncAdjusterUi();
+          $("adjusterModal").classList.add("open");
+        }
+
+        function closeAdjuster() {
+          if (adjTarget && adjTarget.kind === "new") URL.revokeObjectURL(adjTarget.previewUrl);
+          adjTarget = null;
+          $("adjusterModal").classList.remove("open");
+        }
+
+        const stage = $("adjusterStage");
+        const touchDist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+        stage.addEventListener("touchstart", (e) => {
+          if (e.touches.length === 2) {
+            adjDrag.active = false;
+            adjPinch.active = true;
+            adjPinch.dist = touchDist(e.touches[0], e.touches[1]);
+            adjPinch.scale = adjTr.scale;
+          } else if (e.touches.length === 1) {
+            adjPinch.active = false;
+            adjDrag.active = true;
+            adjDrag.sx = e.touches[0].clientX;
+            adjDrag.sy = e.touches[0].clientY;
+            adjDrag.ox = adjTr.offsetX;
+            adjDrag.oy = adjTr.offsetY;
+          }
+        }, { passive: true });
+        stage.addEventListener("touchmove", (e) => {
+          if (e.touches.length === 2 && adjPinch.active) {
+            e.preventDefault();
+            adjTr.scale = Number(clamp(adjPinch.scale * (touchDist(e.touches[0], e.touches[1]) / adjPinch.dist), 1, 3).toFixed(2));
+            syncAdjusterUi();
+          } else if (e.touches.length === 1 && adjDrag.active) {
+            e.preventDefault();
+            const r = stage.getBoundingClientRect();
+            const sens = 100 / Math.max(240, Math.min(r.width, r.height));
+            adjTr.offsetX = clamp(adjDrag.ox + (e.touches[0].clientX - adjDrag.sx) * sens, -50, 50);
+            adjTr.offsetY = clamp(adjDrag.oy + (e.touches[0].clientY - adjDrag.sy) * sens, -50, 50);
+            syncAdjusterUi();
+          }
+        }, { passive: false });
+        stage.addEventListener("touchend", () => { adjDrag.active = false; adjPinch.active = false; });
+        stage.addEventListener("mousedown", (e) => {
+          adjDrag.active = true;
+          adjDrag.sx = e.clientX;
+          adjDrag.sy = e.clientY;
+          adjDrag.ox = adjTr.offsetX;
+          adjDrag.oy = adjTr.offsetY;
+        });
+        window.addEventListener("mousemove", (e) => {
+          if (!adjDrag.active) return;
+          const r = stage.getBoundingClientRect();
+          const sens = 100 / Math.max(280, Math.min(r.width, r.height));
+          adjTr.offsetX = clamp(adjDrag.ox + (e.clientX - adjDrag.sx) * sens, -50, 50);
+          adjTr.offsetY = clamp(adjDrag.oy + (e.clientY - adjDrag.sy) * sens, -50, 50);
+          syncAdjusterUi();
+        });
+        window.addEventListener("mouseup", () => { adjDrag.active = false; });
+        stage.addEventListener("wheel", (e) => {
+          adjTr.scale = Number(clamp(adjTr.scale - e.deltaY * 0.0015, 1, 3).toFixed(2));
+          syncAdjusterUi();
+        }, { passive: true });
+
+        $("adjZoomSlider").addEventListener("input", (e) => { adjTr.scale = Number((Number(e.target.value) / 100).toFixed(2)); syncAdjusterUi(); });
+        $("adjZoomOut").addEventListener("click", () => { adjTr.scale = Number(clamp(adjTr.scale - 0.15, 1, 3).toFixed(2)); syncAdjusterUi(); });
+        $("adjZoomIn").addEventListener("click", () => { adjTr.scale = Number(clamp(adjTr.scale + 0.15, 1, 3).toFixed(2)); syncAdjusterUi(); });
+        $("adjResetBtn").addEventListener("click", () => { adjTr = { scale: 1, offsetX: 0, offsetY: 0 }; syncAdjusterUi(); });
+        $("adjCancelBtn").addEventListener("click", closeAdjuster);
+        $("adjApplyBtn").addEventListener("click", async () => {
+          if (!adjTarget) return;
+          const t = adjTarget;
+          const finalTr = { ...adjTr };
+          closeAdjuster();
+          if (t.kind === "new") {
+            const prevCount = allWallpapers().length;
+            const added = await saveFilesToDb([t.file], finalTr);
+            uploadedWallpapers = uploadedWallpapers.concat(added);
+            prevWp = null;
+            activeWpIndex = prevCount;
+            wpSettings.enabled = true;
+            saveWpSettings();
+          } else {
+            wpTransforms[t.item.id] = finalTr;
+            saveWpTransforms();
+            t.item.transform = finalTr;
+          }
+          renderWallpaperBackdrop();
+          restartWpTimer();
+          renderWallpapersModal();
+        });
+
+        /* Boot */
+        renderLeftDock();
+        renderRightDock();
+        updateClocks();
+        setInterval(updateClocks, 1000);
+
+        Promise.all([loadGitHubFolderWallpapers(), loadUploadedWps()]).then(([fList, uList]) => {
+          folderWallpapers = fList;
+          uploadedWallpapers = uList;
+          const total = allWallpapers().length;
+          if (total > 1 && wpSettings.shuffle) activeWpIndex = Math.floor(Math.random() * total);
+          renderWallpaperBackdrop();
+          restartWpTimer();
+        });
+      })();
+    </script>
+  </body>
+</html>
